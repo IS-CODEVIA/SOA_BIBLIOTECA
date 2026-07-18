@@ -1,0 +1,96 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+
+  catalog-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: catalog_user
+      POSTGRES_PASSWORD: catalog_pass
+      POSTGRES_DB: catalog_db
+    volumes:
+      - catalog_db_data:/var/lib/postgresql/data
+    ports:
+      - '5433:5432'
+
+  members-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: members_user
+      POSTGRES_PASSWORD: members_pass
+      POSTGRES_DB: members_db
+    volumes:
+      - members_db_data:/var/lib/postgresql/data
+    ports:
+      - '5434:5432'
+
+  loan-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: loan_user
+      POSTGRES_PASSWORD: loan_pass
+      POSTGRES_DB: loan_db
+    volumes:
+      - loan_db_data:/var/lib/postgresql/data
+    ports:
+      - '5435:5432'
+
+  catalog-service:
+    build: ./catalog-service
+    environment:
+      PORT: 3001
+      DB_HOST: catalog-db
+      DB_PORT: 5432
+      DB_USER: catalog_user
+      DB_PASSWORD: catalog_pass
+      DB_NAME: catalog_db
+    ports:
+      - '3001:3001'
+    depends_on:
+      - catalog-db
+
+  members-service:
+    build: ./members-service
+    environment:
+      PORT: 3002
+      DB_HOST: members-db
+      DB_PORT: 5432
+      DB_USER: members_user
+      DB_PASSWORD: members_pass
+      DB_NAME: members_db
+    ports:
+      - '3002:3002'
+    depends_on:
+      - members-db
+
+  loan-service:
+    build: ./loan-service
+    environment:
+      PORT: 3003
+      DB_HOST: loan-db
+      DB_PORT: 5432
+      DB_USER: loan_user
+      DB_PASSWORD: loan_pass
+      DB_NAME: loan_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CATALOG_SERVICE_URL: http://catalog-service:3001
+      MEMBERS_SERVICE_URL: http://members-service:3002
+      # TODO: mover a un secret/.env fuera del repo antes de desplegar.
+      JWT_SECRET: dev-secret-change-me
+    ports:
+      - '3003:3003'
+    depends_on:
+      - loan-db
+      - redis
+      - catalog-service
+      - members-service
+
+volumes:
+  catalog_db_data:
+  members_db_data:
+  loan_db_data:

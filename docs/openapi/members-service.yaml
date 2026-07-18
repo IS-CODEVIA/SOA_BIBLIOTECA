@@ -1,0 +1,92 @@
+openapi: 3.0.0
+info:
+  title: Members Service
+  version: '0.1'
+  description: >
+    Contrato borrador. El contrato definitivo se debe exportar desde
+    Swagger en runtime (GET /docs-json) una vez el servicio esté completo.
+    Ver PENDIENTES.md.
+servers:
+  - url: http://localhost:3002
+paths:
+  /members:
+    post:
+      summary: Registrar un socio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMemberDto'
+      responses:
+        '201':
+          description: Socio creado
+    get:
+      summary: Listar socios
+      responses:
+        '200':
+          description: OK
+  /members/{id}:
+    get:
+      summary: Obtener un socio por id
+      parameters:
+        - $ref: '#/components/parameters/MemberId'
+      responses:
+        '200':
+          description: OK
+  /members/{id}/eligibility:
+    get:
+      summary: Consultar elegibilidad (usado por loan-service)
+      parameters:
+        - $ref: '#/components/parameters/MemberId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EligibilityResponseDto'
+  /members/{id}/increment-loans:
+    patch:
+      summary: Confirmar préstamo (paso de la Saga)
+      parameters:
+        - $ref: '#/components/parameters/MemberId'
+      responses:
+        '200':
+          description: OK
+  /members/{id}/decrement-loans:
+    patch:
+      summary: Compensación de la Saga
+      parameters:
+        - $ref: '#/components/parameters/MemberId'
+      responses:
+        '200':
+          description: OK
+components:
+  parameters:
+    MemberId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    CreateMemberDto:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+    EligibilityResponseDto:
+      type: object
+      properties:
+        memberId:
+          type: string
+        eligible:
+          type: boolean
+        reason:
+          type: string

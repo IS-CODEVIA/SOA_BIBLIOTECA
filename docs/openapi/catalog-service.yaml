@@ -1,0 +1,120 @@
+openapi: 3.0.0
+info:
+  title: Catalog Service
+  version: '0.1'
+  description: >
+    Contrato borrador. El contrato definitivo se debe exportar desde
+    Swagger en runtime (GET /docs-json) una vez el servicio esté completo.
+    Ver PENDIENTES.md.
+servers:
+  - url: http://localhost:3001
+paths:
+  /books:
+    post:
+      summary: Registrar un libro
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookDto'
+      responses:
+        '201':
+          description: Libro creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookResponseDto'
+    get:
+      summary: Listar libros
+      responses:
+        '200':
+          description: OK
+  /books/{id}:
+    get:
+      summary: Obtener un libro por id
+      parameters:
+        - $ref: '#/components/parameters/BookId'
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: No encontrado
+  /books/{id}/availability:
+    get:
+      summary: Consultar disponibilidad (usado por loan-service)
+      parameters:
+        - $ref: '#/components/parameters/BookId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityResponseDto'
+  /books/{id}/reserve:
+    patch:
+      summary: Reservar un ejemplar (paso de la Saga)
+      parameters:
+        - $ref: '#/components/parameters/BookId'
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: Sin ejemplares disponibles
+  /books/{id}/release:
+    patch:
+      summary: Liberar un ejemplar (compensación de la Saga)
+      parameters:
+        - $ref: '#/components/parameters/BookId'
+      responses:
+        '200':
+          description: OK
+components:
+  parameters:
+    BookId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    CreateBookDto:
+      type: object
+      required: [title, author, isbn, totalCopies]
+      properties:
+        title:
+          type: string
+        author:
+          type: string
+        isbn:
+          type: string
+        totalCopies:
+          type: integer
+          minimum: 1
+    BookResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        author:
+          type: string
+        isbn:
+          type: string
+        totalCopies:
+          type: integer
+        availableCopies:
+          type: integer
+    AvailabilityResponseDto:
+      type: object
+      properties:
+        bookId:
+          type: string
+        available:
+          type: boolean
+        availableCopies:
+          type: integer

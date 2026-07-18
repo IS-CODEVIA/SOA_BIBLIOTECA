@@ -1,0 +1,85 @@
+openapi: 3.0.0
+info:
+  title: Loan Service (orquestador)
+  version: '0.1'
+  description: >
+    Contrato borrador. El contrato definitivo se debe exportar desde
+    Swagger en runtime (GET /docs-json) una vez el servicio esté completo.
+    Ver PENDIENTES.md. Todos los endpoints de /loans requieren JWT (Bearer).
+servers:
+  - url: http://localhost:3003
+paths:
+  /auth/login:
+    post:
+      summary: '[stub] Emitir un JWT de prueba'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+      responses:
+        '201':
+          description: Token emitido
+  /loans:
+    post:
+      summary: Crear un préstamo (orquesta catalog-service y members-service)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLoanDto'
+      responses:
+        '201':
+          description: Préstamo creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanResponseDto'
+        '400':
+          description: Socio no elegible / sin ejemplares disponibles / falla compensada
+    get:
+      summary: Listar préstamos
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CreateLoanDto:
+      type: object
+      required: [bookId, memberId]
+      properties:
+        bookId:
+          type: string
+          format: uuid
+        memberId:
+          type: string
+          format: uuid
+    LoanResponseDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookId:
+          type: string
+        memberId:
+          type: string
+        loanDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [activo, devuelto, cancelado]
