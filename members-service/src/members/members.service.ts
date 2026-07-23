@@ -4,6 +4,13 @@ import { Repository } from 'typeorm';
 import { Member, MemberStatus } from './entities/member.entity';
 import { CreateMemberDto } from './dto/create-member.dto';
 import { EligibilityResponseDto } from './dto/eligibility-response.dto';
+import {
+  PaginatedResult,
+  PaginationQueryDto,
+} from '../common/dto/pagination-query.dto';
+
+// Límite de préstamos simultáneos por defecto, configurable por entorno.
+const DEFAULT_MAX_LOANS = Number(process.env.DEFAULT_MAX_LOANS ?? 3);
 
 @Injectable()
 export class MembersService {
@@ -13,12 +20,20 @@ export class MembersService {
   ) {}
 
   create(dto: CreateMemberDto): Promise<Member> {
-    const member = this.membersRepository.create(dto);
+    const member = this.membersRepository.create({
+      ...dto,
+      maxLoans: dto.maxLoans ?? DEFAULT_MAX_LOANS,
+    });
     return this.membersRepository.save(member);
   }
 
-  findAll(): Promise<Member[]> {
-    return this.membersRepository.find();
+  async findAll({ page, limit }: PaginationQueryDto): Promise<PaginatedResult<Member>> {
+    const [data, total] = await this.membersRepository.findAndCount({
+      skip: (page - 1) * limit,
+      take: limit,
+      order: { name: 'ASC' },
+    });
+    return { data, total, page, limit };
   }
 
   async findOne(id: string): Promise<Member> {

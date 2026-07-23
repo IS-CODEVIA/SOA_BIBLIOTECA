@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsNotEmpty, IsString, Min } from 'class-validator';
+import { IsISBN, IsInt, IsNotEmpty, IsString, Min } from 'class-validator';
 
 export class CreateBookDto {
   @ApiProperty({ example: 'Cien años de soledad' })
@@ -12,9 +12,11 @@ export class CreateBookDto {
   @IsNotEmpty()
   author: string;
 
-  @ApiProperty({ example: '978-0307474728' })
-  @IsString()
-  @IsNotEmpty()
+  @ApiProperty({
+    example: '978-0307474728',
+    description: 'ISBN-10 o ISBN-13 válido',
+  })
+  @IsISBN()
   isbn: string;
 
   @ApiProperty({ example: 3, minimum: 1 })

@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { BooksService } from './books.service';
 import { CreateBookDto } from './dto/create-book.dto';
 import { AvailabilityResponseDto } from './dto/availability-response.dto';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
 @ApiTags('books')
 @Controller('books')
@@ -16,9 +17,9 @@ export class BooksController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar libros del catálogo' })
-  findAll() {
-    return this.booksService.findAll();
+  @ApiOperation({ summary: 'Listar libros del catálogo (paginado)' })
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.booksService.findAll(query);
   }
 
   @Get(':id')

@@ -5,12 +5,14 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { LoansService } from './loans.service';
 import { CreateLoanDto } from './dto/create-loan.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
 @ApiTags('loans')
 @ApiBearerAuth()
@@ -28,9 +30,9 @@ export class LoansController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar préstamos' })
-  findAll() {
-    return this.loansService.findAll();
+  @ApiOperation({ summary: 'Listar préstamos (paginado)' })
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.loansService.findAll(query);
   }
 
   @Post('check-overdue')

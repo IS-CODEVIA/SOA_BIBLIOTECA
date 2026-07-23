@@ -14,6 +14,10 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { Loan, LoanStatus } from './entities/loan.entity';
 import { CreateLoanDto } from './dto/create-loan.dto';
 import { RedisService } from '../redis/redis.service';
+import {
+  PaginatedResult,
+  PaginationQueryDto,
+} from '../common/dto/pagination-query.dto';
 
 const CATALOG_URL = process.env.CATALOG_SERVICE_URL ?? 'http://localhost:3001';
 const MEMBERS_URL = process.env.MEMBERS_SERVICE_URL ?? 'http://localhost:3002';
@@ -31,8 +35,13 @@ export class LoansService {
     private readonly redisService: RedisService,
   ) {}
 
-  findAll(): Promise<Loan[]> {
-    return this.loansRepository.find();
+  async findAll({ page, limit }: PaginationQueryDto): Promise<PaginatedResult<Loan>> {
+    const [data, total] = await this.loansRepository.findAndCount({
+      skip: (page - 1) * limit,
+      take: limit,
+      order: { loanDate: 'DESC' },
+    });
+    return { data, total, page, limit };
   }
 
   async findOne(id: string): Promise<Loan> {

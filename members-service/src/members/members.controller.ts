@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { MembersService } from './members.service';
 import { CreateMemberDto } from './dto/create-member.dto';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 
 @ApiTags('members')
 @Controller('members')
@@ -15,9 +16,9 @@ export class MembersController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar socios' })
-  findAll() {
-    return this.membersService.findAll();
+  @ApiOperation({ summary: 'Listar socios (paginado)' })
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.membersService.findAll(query);
   }
 
   @Get(':id')
