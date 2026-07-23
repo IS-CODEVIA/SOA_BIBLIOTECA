@@ -33,6 +33,15 @@ export class LoansController {
     return this.loansService.findAll();
   }
 
+  @Post('check-overdue')
+  @ApiOperation({
+    summary:
+      'Revisión de mora: marca morosos a los socios con préstamos vencidos y publica "prestamo.vencido"',
+  })
+  checkOverdue() {
+    return this.loansService.checkOverdueLoans();
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Obtener un préstamo por id' })
   findOne(@Param('id', ParseUUIDPipe) id: string) {

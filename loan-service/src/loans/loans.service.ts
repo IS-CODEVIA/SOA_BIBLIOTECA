@@ -14,6 +14,8 @@ import { RedisService } from '../redis/redis.service';
 
 const CATALOG_URL = process.env.CATALOG_SERVICE_URL ?? 'http://localhost:3001';
 const MEMBERS_URL = process.env.MEMBERS_SERVICE_URL ?? 'http://localhost:3002';
+// Duración del préstamo en días, configurable por entorno.
+const LOAN_DURATION_DAYS = Number(process.env.LOAN_DURATION_DAYS ?? 14);
 
 @Injectable()
 export class LoansService {
@@ -64,10 +66,14 @@ export class LoansService {
     try {
       await this.confirmMemberLoan(dto.memberId);
 
+      const dueDate = new Date();
+      dueDate.setDate(dueDate.getDate() + LOAN_DURATION_DAYS);
+
       const loan = this.loansRepository.create({
         bookId: dto.bookId,
         memberId: dto.memberId,
         status: LoanStatus.ACTIVO,
+        dueDate,
       });
       const saved = await this.loansRepository.save(loan);
 
@@ -111,6 +117,11 @@ export class LoansService {
     loan.returnDate = new Date();
     const saved = await this.loansRepository.save(loan);
 
+    // Devolución fuera de plazo: el socio queda moroso en members-service.
+    if (saved.dueDate && saved.returnDate > saved.dueDate) {
+      await this.markMemberDelinquent(saved.memberId);
+    }
+
     try {
       await this.releaseBookCopy(loan.bookId);
     } catch (error) {
@@ -129,6 +140,46 @@ export class LoansService {
     });
 
     return saved;
+  }
+
+  /**
+   * Revisión de mora: recorre los préstamos activos con dueDate vencida,
+   * marca a cada socio como "moroso" en members-service y publica el
+   * evento "prestamo.vencido". Pensado para invocarse periódicamente
+   * (cron externo o manualmente vía POST /loans/check-overdue).
+   */
+  async checkOverdueLoans(): Promise<{ overdue: number; loans: Loan[] }> {
+    const now = new Date();
+    const activeLoans = await this.loansRepository.find({
+      where: { status: LoanStatus.ACTIVO },
+    });
+    const overdueLoans = activeLoans.filter(
+      (loan) => loan.dueDate && loan.dueDate < now,
+    );
+
+    for (const loan of overdueLoans) {
+      await this.markMemberDelinquent(loan.memberId);
+      await this.redisService.publish('prestamo.vencido', {
+        loanId: loan.id,
+        bookId: loan.bookId,
+        memberId: loan.memberId,
+        dueDate: loan.dueDate,
+      });
+    }
+
+    return { overdue: overdueLoans.length, loans: overdueLoans };
+  }
+
+  private async markMemberDelinquent(memberId: string) {
+    try {
+      await firstValueFrom(
+        this.httpService.patch(`${MEMBERS_URL}/members/${memberId}/mark-delinquent`),
+      );
+    } catch (error) {
+      this.logger.warn(
+        `No se pudo marcar como moroso al socio ${memberId}: ${error}`,
+      );
+    }
   }
 
   private async checkMemberEligibility(memberId: string) {

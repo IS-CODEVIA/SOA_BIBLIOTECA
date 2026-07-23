@@ -80,6 +80,7 @@ services:
       REDIS_PORT: 6379
       CATALOG_SERVICE_URL: http://catalog-service:3001
       MEMBERS_SERVICE_URL: http://members-service:3002
+      LOAN_DURATION_DAYS: 14
       # TODO: mover a un secret/.env fuera del repo antes de desplegar.
       JWT_SECRET: dev-secret-change-me
     ports:

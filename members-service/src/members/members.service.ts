@@ -53,6 +53,22 @@ export class MembersService {
     return this.membersRepository.save(member);
   }
 
-  // TODO: exponer lógica para marcar como "moroso" cuando loan-service
-  // detecte una devolución vencida (vía evento Redis "prestamo.vencido").
+  // Invocado por loan-service cuando detecta un préstamo vencido:
+  // el socio queda "moroso" y deja de ser elegible para nuevos préstamos.
+  async markDelinquent(id: string): Promise<Member> {
+    const member = await this.findOne(id);
+    if (member.status === MemberStatus.SUSPENDIDO) return member;
+    member.status = MemberStatus.MOROSO;
+    return this.membersRepository.save(member);
+  }
+
+  // Regulariza a un socio moroso (p. ej. tras devolver y pagar la multa).
+  async reactivate(id: string): Promise<Member> {
+    const member = await this.findOne(id);
+    if (member.status === MemberStatus.MOROSO) {
+      member.status = MemberStatus.ACTIVO;
+      return this.membersRepository.save(member);
+    }
+    return member;
+  }
 }

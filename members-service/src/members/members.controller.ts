@@ -45,4 +45,18 @@ export class MembersController {
   decrement(@Param('id') id: string) {
     return this.membersService.decrementActiveLoans(id);
   }
+
+  @Patch(':id/mark-delinquent')
+  @ApiOperation({
+    summary: 'Marca al socio como moroso (invocado por loan-service ante préstamos vencidos)',
+  })
+  markDelinquent(@Param('id') id: string) {
+    return this.membersService.markDelinquent(id);
+  }
+
+  @Patch(':id/reactivate')
+  @ApiOperation({ summary: 'Regulariza a un socio moroso (vuelve a estado activo)' })
+  reactivate(@Param('id') id: string) {
+    return this.membersService.reactivate(id);
+  }
 }
