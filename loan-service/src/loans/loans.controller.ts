@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { LoansService } from './loans.service';
 import { CreateLoanDto } from './dto/create-loan.dto';
@@ -23,5 +31,20 @@ export class LoansController {
   @ApiOperation({ summary: 'Listar préstamos' })
   findAll() {
     return this.loansService.findAll();
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Obtener un préstamo por id' })
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
+    return this.loansService.findOne(id);
+  }
+
+  @Post(':id/return')
+  @ApiOperation({
+    summary:
+      'Devolver un préstamo: libera el ejemplar en catalog-service y publica "prestamo.devuelto"',
+  })
+  returnLoan(@Param('id', ParseUUIDPipe) id: string) {
+    return this.loansService.returnLoan(id);
   }
 }

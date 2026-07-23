@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HttpService } from '@nestjs/axios';
@@ -23,6 +28,12 @@ export class LoansService {
 
   findAll(): Promise<Loan[]> {
     return this.loansRepository.find();
+  }
+
+  async findOne(id: string): Promise<Loan> {
+    const loan = await this.loansRepository.findOne({ where: { id } });
+    if (!loan) throw new NotFoundException(`Préstamo ${id} no encontrado`);
+    return loan;
   }
 
   /**
@@ -78,8 +89,47 @@ export class LoansService {
     }
   }
 
-  // TODO: implementar POST /loans/:id/return -> marca devuelto,
-  // llama a catalog-service /release y publica "prestamo.devuelto".
+  /**
+   * Devolución de un préstamo:
+   *  1. Valida que el préstamo exista y esté activo
+   *  2. Marca el préstamo como devuelto con su returnDate
+   *  3. Libera el ejemplar en catalog-service (REST síncrono)
+   *  4. Publica el evento "prestamo.devuelto" en Redis
+   *
+   * El decremento de activeLoans del socio ocurre de forma asíncrona:
+   * members-service consume "prestamo.devuelto" desde Redis.
+   */
+  async returnLoan(id: string): Promise<Loan> {
+    const loan = await this.findOne(id);
+    if (loan.status !== LoanStatus.ACTIVO) {
+      throw new BadRequestException(
+        `El préstamo ${id} no está activo (estado actual: ${loan.status})`,
+      );
+    }
+
+    loan.status = LoanStatus.DEVUELTO;
+    loan.returnDate = new Date();
+    const saved = await this.loansRepository.save(loan);
+
+    try {
+      await this.releaseBookCopy(loan.bookId);
+    } catch (error) {
+      // La devolución local ya quedó registrada; la liberación del
+      // ejemplar se reintentará vía el evento consumido por catalog-service.
+      this.logger.warn(
+        `No se pudo liberar el ejemplar ${loan.bookId} vía REST: ${error}`,
+      );
+    }
+
+    await this.redisService.publish('prestamo.devuelto', {
+      loanId: saved.id,
+      bookId: saved.bookId,
+      memberId: saved.memberId,
+      returnDate: saved.returnDate,
+    });
+
+    return saved;
+  }
 
   private async checkMemberEligibility(memberId: string) {
     const { data } = await firstValueFrom(
