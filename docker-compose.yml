@@ -48,10 +48,13 @@ services:
       DB_USER: catalog_user
       DB_PASSWORD: catalog_pass
       DB_NAME: catalog_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     ports:
       - '3001:3001'
     depends_on:
       - catalog-db
+      - redis
 
   members-service:
     build: ./members-service
@@ -62,10 +65,13 @@ services:
       DB_USER: members_user
       DB_PASSWORD: members_pass
       DB_NAME: members_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     ports:
       - '3002:3002'
     depends_on:
       - members-db
+      - redis
 
   loan-service:
     build: ./loan-service

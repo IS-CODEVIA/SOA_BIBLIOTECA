@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { BooksModule } from './books/books.module';
+import { EventsModule } from './events/events.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { BooksModule } from './books/books.module';
       synchronize: true,
     }),
     BooksModule,
+    EventsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

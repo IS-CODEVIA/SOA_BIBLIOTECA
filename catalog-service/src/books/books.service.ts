@@ -43,15 +43,12 @@ export class BooksService {
     return this.booksRepository.save(book);
   }
 
-  // Compensación de la Saga: se invoca si un paso posterior del
-  // préstamo falla y hay que liberar el ejemplar ya reservado.
+  // Repone un ejemplar. Se invoca desde dos caminos:
+  //  - REST (compensación de la Saga si falla la creación del préstamo)
+  //  - Redis (consumo del evento "prestamo.devuelto" al devolver un libro)
   async releaseCopy(id: string): Promise<Book> {
     const book = await this.findOne(id);
     book.availableCopies = Math.min(book.availableCopies + 1, book.totalCopies);
     return this.booksRepository.save(book);
   }
-
-  // TODO: cuando se implemente el consumidor de Redis, exponer aquí
-  // el handler que reacciona al evento "prestamo.devuelto" para
-  // reponer el ejemplar en vez de depender solo de REST.
 }

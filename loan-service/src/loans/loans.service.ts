@@ -138,11 +138,11 @@ export class LoansService {
    * Devolución de un préstamo:
    *  1. Valida que el préstamo exista y esté activo
    *  2. Marca el préstamo como devuelto con su returnDate
-   *  3. Libera el ejemplar en catalog-service (REST síncrono)
-   *  4. Publica el evento "prestamo.devuelto" en Redis
+   *  3. Publica el evento "prestamo.devuelto" en Redis
    *
-   * El decremento de activeLoans del socio ocurre de forma asíncrona:
-   * members-service consume "prestamo.devuelto" desde Redis.
+   * A diferencia de la creación (síncrona/orquestada), la devolución es
+   * event-driven: catalog-service consume el evento para reponer el
+   * ejemplar y members-service lo consume para decrementar activeLoans.
    */
   async returnLoan(id: string): Promise<Loan> {
     const loan = await this.findOne(id);
@@ -159,16 +159,6 @@ export class LoansService {
     // Devolución fuera de plazo: el socio queda moroso en members-service.
     if (saved.dueDate && saved.returnDate > saved.dueDate) {
       await this.markMemberDelinquent(saved.memberId);
-    }
-
-    try {
-      await this.releaseBookCopy(loan.bookId);
-    } catch (error) {
-      // La devolución local ya quedó registrada; la liberación del
-      // ejemplar se reintentará vía el evento consumido por catalog-service.
-      this.logger.warn(
-        `No se pudo liberar el ejemplar ${loan.bookId} vía REST: ${error}`,
-      );
     }
 
     await this.redisService.publish('prestamo.devuelto', {
