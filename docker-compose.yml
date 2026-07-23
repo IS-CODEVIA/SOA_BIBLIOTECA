@@ -87,8 +87,11 @@ services:
       CATALOG_SERVICE_URL: http://catalog-service:3001
       MEMBERS_SERVICE_URL: http://members-service:3002
       LOAN_DURATION_DAYS: 14
-      # TODO: mover a un secret/.env fuera del repo antes de desplegar.
-      JWT_SECRET: dev-secret-change-me
+      # Los secretos se leen del entorno del host o de un archivo .env
+      # en la raíz (ignorado por git). Ver .env.example.
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      AUTH_ADMIN_USER: ${AUTH_ADMIN_USER:-admin}
+      AUTH_ADMIN_PASSWORD: ${AUTH_ADMIN_PASSWORD:-change-me-in-prod}
     ports:
       - '3003:3003'
     depends_on:
