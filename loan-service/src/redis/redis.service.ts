@@ -17,8 +17,13 @@ export class RedisService implements OnModuleDestroy {
     });
   }
 
-  async publish(channel: string, payload: Record<string, unknown>): Promise<void> {
-    this.logger.log(`Publicando evento en "${channel}": ${JSON.stringify(payload)}`);
+  async publish(
+    channel: string,
+    payload: Record<string, unknown>,
+  ): Promise<void> {
+    this.logger.log(
+      `Publicando evento en "${channel}": ${JSON.stringify(payload)}`,
+    );
     await this.publisher.publish(channel, JSON.stringify(payload));
   }
 

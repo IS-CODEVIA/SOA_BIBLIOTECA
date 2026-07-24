@@ -22,8 +22,10 @@ describe('LoansService', () => {
   let service: LoansService;
 
   const repo = {
-    create: jest.fn((data) => data),
-    save: jest.fn(async (data) => ({ id: 'loan-1', ...data })),
+    create: jest.fn((data: Partial<Loan>) => data as Loan),
+    save: jest.fn((data: Partial<Loan>) =>
+      Promise.resolve({ id: 'loan-1', ...data } as Loan),
+    ),
     find: jest.fn(),
     findOne: jest.fn(),
     findAndCount: jest.fn(),
@@ -84,10 +86,16 @@ describe('LoansService', () => {
         if (url.includes('/increment-loans')) {
           return throwError(
             () =>
-              new AxiosError('server error', 'ERR_BAD_RESPONSE', undefined, {}, {
-                status: 500,
-                data: { message: 'boom' },
-              } as never),
+              new AxiosError(
+                'server error',
+                'ERR_BAD_RESPONSE',
+                undefined,
+                {},
+                {
+                  status: 500,
+                  data: { message: 'boom' },
+                } as never,
+              ),
           );
         }
         return ok();
@@ -131,17 +139,16 @@ describe('LoansService', () => {
   });
 
   describe('returnLoan', () => {
-    const activeLoan = (overrides: Partial<Loan> = {}): Loan =>
-      ({
-        id: 'loan-1',
-        bookId: 'book-1',
-        memberId: 'member-1',
-        loanDate: new Date(),
-        dueDate: new Date(Date.now() + 7 * 24 * 3600 * 1000),
-        returnDate: null as unknown as Date,
-        status: LoanStatus.ACTIVO,
-        ...overrides,
-      }) as Loan;
+    const activeLoan = (overrides: Partial<Loan> = {}): Loan => ({
+      id: 'loan-1',
+      bookId: 'book-1',
+      memberId: 'member-1',
+      loanDate: new Date(),
+      dueDate: new Date(Date.now() + 7 * 24 * 3600 * 1000),
+      returnDate: null as unknown as Date,
+      status: LoanStatus.ACTIVO,
+      ...overrides,
+    });
 
     it('marca devuelto, registra returnDate y publica prestamo.devuelto', async () => {
       repo.findOne.mockResolvedValue(activeLoan());

@@ -23,7 +23,8 @@ export class LoansController {
 
   @Post()
   @ApiOperation({
-    summary: 'Crear un préstamo (orquesta catalog-service y members-service vía REST)',
+    summary:
+      'Crear un préstamo (orquesta catalog-service y members-service vía REST)',
   })
   create(@Body() dto: CreateLoanDto) {
     return this.loansService.create(dto);

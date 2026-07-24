@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { MembersService } from './members.service';
 import { CreateMemberDto } from './dto/create-member.dto';
@@ -29,7 +37,8 @@ export class MembersController {
 
   @Get(':id/eligibility')
   @ApiOperation({
-    summary: 'Consultado por loan-service (REST síncrono) antes de confirmar un préstamo',
+    summary:
+      'Consultado por loan-service (REST síncrono) antes de confirmar un préstamo',
   })
   checkEligibility(@Param('id') id: string) {
     return this.membersService.checkEligibility(id);
@@ -49,14 +58,17 @@ export class MembersController {
 
   @Patch(':id/mark-delinquent')
   @ApiOperation({
-    summary: 'Marca al socio como moroso (invocado por loan-service ante préstamos vencidos)',
+    summary:
+      'Marca al socio como moroso (invocado por loan-service ante préstamos vencidos)',
   })
   markDelinquent(@Param('id') id: string) {
     return this.membersService.markDelinquent(id);
   }
 
   @Patch(':id/reactivate')
-  @ApiOperation({ summary: 'Regulariza a un socio moroso (vuelve a estado activo)' })
+  @ApiOperation({
+    summary: 'Regulariza a un socio moroso (vuelve a estado activo)',
+  })
   reactivate(@Param('id') id: string) {
     return this.membersService.reactivate(id);
   }

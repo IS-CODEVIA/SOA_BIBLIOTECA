@@ -8,8 +8,10 @@ describe('BooksService', () => {
   let service: BooksService;
 
   const repo = {
-    create: jest.fn((data) => data),
-    save: jest.fn(async (data) => ({ id: 'book-1', ...data })),
+    create: jest.fn((data: Partial<Book>) => data as Book),
+    save: jest.fn((data: Partial<Book>) =>
+      Promise.resolve({ id: 'book-1', ...data } as Book),
+    ),
     findOne: jest.fn(),
     findAndCount: jest.fn(),
   };

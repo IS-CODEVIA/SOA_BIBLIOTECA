@@ -23,8 +23,10 @@ describe('Saga de préstamo — compensación (e2e)', () => {
   let app: INestApplication;
 
   const repo = {
-    create: jest.fn((data) => data),
-    save: jest.fn(async (data) => ({ id: 'loan-1', ...data })),
+    create: jest.fn((data: Partial<Loan>) => data as Loan),
+    save: jest.fn((data: Partial<Loan>) =>
+      Promise.resolve({ id: 'loan-1', ...data } as Loan),
+    ),
     find: jest.fn(),
     findOne: jest.fn(),
     findAndCount: jest.fn(),
@@ -47,7 +49,9 @@ describe('Saga de préstamo — compensación (e2e)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     await app.init();
   });
 

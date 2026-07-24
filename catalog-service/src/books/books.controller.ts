@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { BooksService } from './books.service';
 import { CreateBookDto } from './dto/create-book.dto';
@@ -30,9 +38,12 @@ export class BooksController {
 
   @Get(':id/availability')
   @ApiOperation({
-    summary: 'Consultado por loan-service (REST síncrono) antes de confirmar un préstamo',
+    summary:
+      'Consultado por loan-service (REST síncrono) antes de confirmar un préstamo',
   })
-  async availability(@Param('id') id: string): Promise<AvailabilityResponseDto> {
+  async availability(
+    @Param('id') id: string,
+  ): Promise<AvailabilityResponseDto> {
     const book = await this.booksService.findOne(id);
     return {
       bookId: book.id,
@@ -42,7 +53,9 @@ export class BooksController {
   }
 
   @Patch(':id/reserve')
-  @ApiOperation({ summary: 'Reserva un ejemplar (paso de la Saga de préstamo)' })
+  @ApiOperation({
+    summary: 'Reserva un ejemplar (paso de la Saga de préstamo)',
+  })
   reserve(@Param('id') id: string) {
     return this.booksService.reserveCopy(id);
   }

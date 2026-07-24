@@ -27,7 +27,10 @@ export class BooksService {
     return this.booksRepository.save(book);
   }
 
-  async findAll({ page, limit }: PaginationQueryDto): Promise<PaginatedResult<Book>> {
+  async findAll({
+    page,
+    limit,
+  }: PaginationQueryDto): Promise<PaginatedResult<Book>> {
     const [data, total] = await this.booksRepository.findAndCount({
       skip: (page - 1) * limit,
       take: limit,

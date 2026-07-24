@@ -27,7 +27,10 @@ export class MembersService {
     return this.membersRepository.save(member);
   }
 
-  async findAll({ page, limit }: PaginationQueryDto): Promise<PaginatedResult<Member>> {
+  async findAll({
+    page,
+    limit,
+  }: PaginationQueryDto): Promise<PaginatedResult<Member>> {
     const [data, total] = await this.membersRepository.findAndCount({
       skip: (page - 1) * limit,
       take: limit,
@@ -46,10 +49,18 @@ export class MembersService {
   async checkEligibility(id: string): Promise<EligibilityResponseDto> {
     const member = await this.findOne(id);
     if (member.status !== MemberStatus.ACTIVO) {
-      return { memberId: id, eligible: false, reason: `Socio en estado ${member.status}` };
+      return {
+        memberId: id,
+        eligible: false,
+        reason: `Socio en estado ${member.status}`,
+      };
     }
     if (member.activeLoans >= member.maxLoans) {
-      return { memberId: id, eligible: false, reason: 'Límite de préstamos alcanzado' };
+      return {
+        memberId: id,
+        eligible: false,
+        reason: 'Límite de préstamos alcanzado',
+      };
     }
     return { memberId: id, eligible: true };
   }

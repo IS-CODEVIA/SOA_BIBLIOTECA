@@ -1,4 +1,9 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 // Usuarios operadores de la biblioteca (bibliotecarios/administradores)
 // que pueden autenticarse contra loan-service para gestionar préstamos.

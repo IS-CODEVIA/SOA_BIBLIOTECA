@@ -46,7 +46,10 @@ export class AuthService implements OnModuleInit {
     );
   }
 
-  async login(username: string, password: string): Promise<{ access_token: string }> {
+  async login(
+    username: string,
+    password: string,
+  ): Promise<{ access_token: string }> {
     const user = await this.usersRepository.findOne({ where: { username } });
     // bcrypt.compare siempre se ejecuta (contra un hash dummy si el
     // usuario no existe) para no filtrar por timing qué usuarios existen.

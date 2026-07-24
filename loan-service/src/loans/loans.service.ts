@@ -35,7 +35,10 @@ export class LoansService {
     private readonly redisService: RedisService,
   ) {}
 
-  async findAll({ page, limit }: PaginationQueryDto): Promise<PaginatedResult<Loan>> {
+  async findAll({
+    page,
+    limit,
+  }: PaginationQueryDto): Promise<PaginatedResult<Loan>> {
     const [data, total] = await this.loansRepository.findAndCount({
       skip: (page - 1) * limit,
       take: limit,
@@ -211,7 +214,9 @@ export class LoansService {
   private async markMemberDelinquent(memberId: string) {
     try {
       await firstValueFrom(
-        this.httpService.patch(`${MEMBERS_URL}/members/${memberId}/mark-delinquent`),
+        this.httpService.patch(
+          `${MEMBERS_URL}/members/${memberId}/mark-delinquent`,
+        ),
       );
     } catch (error) {
       this.logger.warn(
@@ -245,7 +250,9 @@ export class LoansService {
   private confirmMemberLoan(memberId: string) {
     return this.callService(
       'members-service',
-      this.httpService.patch(`${MEMBERS_URL}/members/${memberId}/increment-loans`),
+      this.httpService.patch(
+        `${MEMBERS_URL}/members/${memberId}/increment-loans`,
+      ),
     );
   }
 

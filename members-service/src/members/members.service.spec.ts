@@ -8,8 +8,10 @@ describe('MembersService', () => {
   let service: MembersService;
 
   const repo = {
-    create: jest.fn((data) => data),
-    save: jest.fn(async (data) => ({ id: 'member-1', ...data })),
+    create: jest.fn((data: Partial<Member>) => data as Member),
+    save: jest.fn((data: Partial<Member>) =>
+      Promise.resolve({ id: 'member-1', ...data } as Member),
+    ),
     findOne: jest.fn(),
     findAndCount: jest.fn(),
   };
