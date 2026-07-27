@@ -22,12 +22,14 @@ tenga commits propios como evidencia de participación.
 
 ## Pendiente — Backend / lógica de negocio
 
-- [ ] **Endpoint de devolución** (`POST /loans/:id/return` en loan-service): marcar `Loan.status = devuelto`, `returnDate`, llamar a `catalog-service` para liberar el ejemplar, y publicar evento `prestamo.devuelto`.
-- [ ] **Escenario de falla adicional**: simular/gestionar el caso en que `members-service` o `catalog-service` no responden (timeout) durante la orquestación — agregar manejo explícito de errores de red, no solo errores de negocio.
-- [ ] **Cálculo de fecha de vencimiento** (`dueDate`) al crear el préstamo (p. ej. +14 días) y lógica de mora que actualice `Member.status = moroso` cuando corresponda.
-- [ ] **Consumidor real de Redis**: implementar en `catalog-service` y/o `members-service` un listener (`ioredis` `subscribe`) para el canal `prestamo.creado` (y `prestamo.devuelto`), de modo que el evento asíncrono realmente sea consumido por otro servicio (hoy solo se publica).
-- [ ] Revisar si el estado `LoanStatus.CANCELADO` se debe usar en la compensación (hoy la compensación simplemente no persiste el préstamo) — definir el comportamiento correcto y documentarlo.
-- [ ] Validaciones adicionales: `ISBN` con formato válido, límites de negocio configurables por entorno, paginación en los listados (`GET /books`, `GET /members`, `GET /loans`).
+- [x] **Endpoint de devolución** (`POST /loans/:id/return` en loan-service): marcar `Loan.status = devuelto`, `returnDate`, llamar a `catalog-service` para liberar el ejemplar, y publicar evento `prestamo.devuelto`.
+- [x] **Escenario de falla adicional**: simular/gestionar el caso en que `members-service` o `catalog-service` no responden (timeout) durante la orquestación — agregar manejo explícito de errores de red, no solo errores de negocio.
+- [x] **Cálculo de fecha de vencimiento** (`dueDate`) al crear el préstamo (p. ej. +14 días) y lógica de mora que actualice `Member.status = moroso` cuando corresponda.
+- [x] **Consumidor real de Redis**: implementar en `catalog-service` y/o `members-service` un listener (`ioredis` `subscribe`) para el canal `prestamo.creado` (y `prestamo.devuelto`), de modo que el evento asíncrono realmente sea consumido por otro servicio (hoy solo se publica).
+- [x] Revisar si el estado `LoanStatus.CANCELADO` se debe usar en la compensación (hoy la compensación simplemente no persiste el préstamo) — definir el comportamiento correcto y documentarlo.
+  - **Decisión**: la compensación ahora persiste el préstamo con `status = CANCELADO` (en vez de no persistirlo) para mantener un registro de auditoría de las operaciones fallidas.
+  - Ver `loan-service/src/loans/loans.service.ts` bloque `catch` en `create()`.
+- [x] Validaciones adicionales: `ISBN` con formato válido, límites de negocio configurables por entorno, paginación en los listados (`GET /books`, `GET /members`, `GET /loans`).
 
 ## Pendiente — Seguridad
 

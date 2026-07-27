@@ -48,6 +48,8 @@ services:
       DB_USER: catalog_user
       DB_PASSWORD: catalog_pass
       DB_NAME: catalog_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     ports:
       - '3001:3001'
     depends_on:
@@ -62,6 +64,8 @@ services:
       DB_USER: members_user
       DB_PASSWORD: members_pass
       DB_NAME: members_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     ports:
       - '3002:3002'
     depends_on:
@@ -82,6 +86,8 @@ services:
       MEMBERS_SERVICE_URL: http://members-service:3002
       # TODO: mover a un secret/.env fuera del repo antes de desplegar.
       JWT_SECRET: dev-secret-change-me
+      DUE_DATE_DAYS: 14
+      REQUEST_TIMEOUT_MS: 5000
     ports:
       - '3003:3003'
     depends_on:

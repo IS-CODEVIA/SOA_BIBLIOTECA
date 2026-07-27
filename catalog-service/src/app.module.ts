@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { BooksModule } from './books/books.module';
+import { RedisModule } from './redis/redis.module';
 
 @Module({
   imports: [
@@ -16,10 +17,10 @@ import { BooksModule } from './books/books.module';
       password: process.env.DB_PASSWORD ?? 'catalog_pass',
       database: process.env.DB_NAME ?? 'catalog_db',
       autoLoadEntities: true,
-      // TODO: reemplazar por migraciones antes de producción.
       synchronize: true,
     }),
     BooksModule,
+    RedisModule,
   ],
   controllers: [AppController],
   providers: [AppService],

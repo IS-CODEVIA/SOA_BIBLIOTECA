@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Member, MemberStatus } from './entities/member.entity';
 import { CreateMemberDto } from './dto/create-member.dto';
 import { EligibilityResponseDto } from './dto/eligibility-response.dto';
+import { paginatedResponse, PaginationQueryDto } from './dto/pagination.dto';
 
 @Injectable()
 export class MembersService {
@@ -13,12 +14,23 @@ export class MembersService {
   ) {}
 
   create(dto: CreateMemberDto): Promise<Member> {
-    const member = this.membersRepository.create(dto);
+    const defaultMaxLoans = Number(process.env.DEFAULT_MAX_LOANS ?? 3);
+    const member = this.membersRepository.create({
+      ...dto,
+      maxLoans: defaultMaxLoans,
+    });
     return this.membersRepository.save(member);
   }
 
-  findAll(): Promise<Member[]> {
-    return this.membersRepository.find();
+  async findAll(query: PaginationQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const [data, total] = await this.membersRepository.findAndCount({
+      skip: (page - 1) * limit,
+      take: limit,
+      order: { name: 'ASC' },
+    });
+    return paginatedResponse(data, total, page, limit);
   }
 
   async findOne(id: string): Promise<Member> {
@@ -46,13 +58,15 @@ export class MembersService {
     return this.membersRepository.save(member);
   }
 
-  // Compensación de la Saga ante fallo posterior en el flujo de préstamo.
   async decrementActiveLoans(id: string): Promise<Member> {
     const member = await this.findOne(id);
     member.activeLoans = Math.max(0, member.activeLoans - 1);
     return this.membersRepository.save(member);
   }
 
-  // TODO: exponer lógica para marcar como "moroso" cuando loan-service
-  // detecte una devolución vencida (vía evento Redis "prestamo.vencido").
+  async updateStatus(id: string, status: MemberStatus): Promise<Member> {
+    const member = await this.findOne(id);
+    member.status = status;
+    return this.membersRepository.save(member);
+  }
 }

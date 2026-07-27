@@ -14,6 +14,12 @@ export class LoanResponseDto {
   @ApiProperty()
   loanDate: Date;
 
+  @ApiProperty({ nullable: true })
+  dueDate?: Date;
+
+  @ApiProperty({ nullable: true })
+  returnDate?: Date;
+
   @ApiProperty({ enum: LoanStatus })
   status: LoanStatus;
 }

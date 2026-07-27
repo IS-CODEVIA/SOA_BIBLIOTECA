@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { MembersModule } from './members/members.module';
+import { RedisModule } from './redis/redis.module';
 
 @Module({
   imports: [
@@ -16,10 +17,10 @@ import { MembersModule } from './members/members.module';
       password: process.env.DB_PASSWORD ?? 'members_pass',
       database: process.env.DB_NAME ?? 'members_db',
       autoLoadEntities: true,
-      // TODO: reemplazar por migraciones antes de producción.
       synchronize: true,
     }),
     MembersModule,
+    RedisModule,
   ],
   controllers: [AppController],
   providers: [AppService],

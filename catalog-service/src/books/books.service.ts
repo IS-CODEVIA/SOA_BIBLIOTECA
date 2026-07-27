@@ -7,6 +7,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Book } from './entities/book.entity';
 import { CreateBookDto } from './dto/create-book.dto';
+import { paginatedResponse, PaginationQueryDto } from './dto/pagination.dto';
 
 @Injectable()
 export class BooksService {
@@ -23,8 +24,15 @@ export class BooksService {
     return this.booksRepository.save(book);
   }
 
-  findAll(): Promise<Book[]> {
-    return this.booksRepository.find();
+  async findAll(query: PaginationQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const [data, total] = await this.booksRepository.findAndCount({
+      skip: (page - 1) * limit,
+      take: limit,
+      order: { title: 'ASC' },
+    });
+    return paginatedResponse(data, total, page, limit);
   }
 
   async findOne(id: string): Promise<Book> {
