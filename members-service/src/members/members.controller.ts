@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { MembersService } from './members.service';
 import { CreateMemberDto } from './dto/create-member.dto';
+import { LoginDto } from '../auth/dto/login.dto';
 
 @ApiTags('members')
 @Controller('members')
@@ -12,6 +13,13 @@ export class MembersController {
   @ApiOperation({ summary: 'Registrar un socio' })
   create(@Body() dto: CreateMemberDto) {
     return this.membersService.create(dto);
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Validar credenciales y obtener JWT' })
+  login(@Body() dto: LoginDto) {
+    return this.membersService.login(dto.email, dto.password);
   }
 
   @Get()

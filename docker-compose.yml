@@ -10,7 +10,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: catalog_user
-      POSTGRES_PASSWORD: catalog_pass
+      POSTGRES_PASSWORD: ${CATALOG_DB_PASSWORD:-catalog_pass}
       POSTGRES_DB: catalog_db
     volumes:
       - catalog_db_data:/var/lib/postgresql/data
@@ -21,7 +21,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: members_user
-      POSTGRES_PASSWORD: members_pass
+      POSTGRES_PASSWORD: ${MEMBERS_DB_PASSWORD:-members_pass}
       POSTGRES_DB: members_db
     volumes:
       - members_db_data:/var/lib/postgresql/data
@@ -32,7 +32,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: loan_user
-      POSTGRES_PASSWORD: loan_pass
+      POSTGRES_PASSWORD: ${LOAN_DB_PASSWORD:-loan_pass}
       POSTGRES_DB: loan_db
     volumes:
       - loan_db_data:/var/lib/postgresql/data
@@ -46,7 +46,7 @@ services:
       DB_HOST: catalog-db
       DB_PORT: 5432
       DB_USER: catalog_user
-      DB_PASSWORD: catalog_pass
+      DB_PASSWORD: ${CATALOG_DB_PASSWORD:-catalog_pass}
       DB_NAME: catalog_db
     ports:
       - '3001:3001'
@@ -60,8 +60,11 @@ services:
       DB_HOST: members-db
       DB_PORT: 5432
       DB_USER: members_user
-      DB_PASSWORD: members_pass
+      DB_PASSWORD: ${MEMBERS_DB_PASSWORD:-members_pass}
       DB_NAME: members_db
+      # En producción, inyectar JWT_SECRET y DB_PASSWORD desde un secret manager
+      # (Docker secrets, .env no versionado, AWS Secrets Manager, Vault, etc.)
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET no definido — usa .env o secret manager}
     ports:
       - '3002:3002'
     depends_on:
@@ -74,14 +77,15 @@ services:
       DB_HOST: loan-db
       DB_PORT: 5432
       DB_USER: loan_user
-      DB_PASSWORD: loan_pass
+      DB_PASSWORD: ${LOAN_DB_PASSWORD:-loan_pass}
       DB_NAME: loan_db
       REDIS_HOST: redis
       REDIS_PORT: 6379
       CATALOG_SERVICE_URL: http://catalog-service:3001
       MEMBERS_SERVICE_URL: http://members-service:3002
-      # TODO: mover a un secret/.env fuera del repo antes de desplegar.
-      JWT_SECRET: dev-secret-change-me
+      # En producción, inyectar JWT_SECRET desde un secret manager.
+      # Coincide con el valor usado en members-service para validar tokens.
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET no definido — usa .env o secret manager}
     ports:
       - '3003:3003'
     depends_on:

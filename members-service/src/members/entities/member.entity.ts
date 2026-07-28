@@ -1,3 +1,4 @@
+import { Exclude } from 'class-transformer';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 export enum MemberStatus {
@@ -17,13 +18,16 @@ export class Member {
   @Column({ unique: true })
   email: string;
 
+  @Column({ select: false })
+  @Exclude()
+  password: string;
+
   @Column({ type: 'varchar', default: MemberStatus.ACTIVO })
   status: MemberStatus;
 
   @Column({ default: 0 })
   activeLoans: number;
 
-  // Máximo de préstamos simultáneos permitidos para este socio.
   @Column({ default: 3 })
   maxLoans: number;
 }

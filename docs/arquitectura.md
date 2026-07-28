@@ -29,6 +29,7 @@ flowchart LR
     end
 
     subgraph loan-service [loan-service :3003 - orquestador]
+        AC[AuthController]
         LC[LoansController + JwtAuthGuard]
         LS[LoansService - Saga]
         LDB[(loan_db)]
@@ -48,7 +49,12 @@ flowchart LR
 
     R[(Redis pub/sub)]
 
-    C -- "POST /loans (JWT)" --> LC --> LS --> LDB
+    C -- "POST /auth/login (email+password)" --> AC
+    AC -- "POST /members/login" --> MC
+    MC --> MS --> MDB
+    MS -- "JWT" --> AC -- "JWT" --> C
+
+    C -- "POST /loans (Bearer JWT)" --> LC --> LS --> LDB
 
     LS -- "REST síncrono: eligibility / increment-loans" --> MC
     MC --> MS --> MDB
@@ -76,5 +82,7 @@ flowchart LR
 ## 5. Seguridad
 
 - `loan-service` protege sus endpoints (`/loans`) con `JwtAuthGuard` (Bearer token).
-- Endpoint `/auth/login` es un **stub** que emite un JWT de prueba — falta integrar validación real de credenciales (ver PENDIENTES.md).
-- Pendiente: uniformar la protección JWT en `catalog-service` y `members-service` si se decide que sus endpoints internos también deben validarse (hoy se asume red interna confiable, a revisar).
+- `POST /auth/login` en `loan-service` delega la validación de credenciales a `POST /members/login` en `members-service`.
+- `members-service` almacena contraseñas hasheadas con `bcrypt` y emite JWTs firmados con `JWT_SECRET`.
+- `catalog-service` y `members-service` **no exigen JWT** en sus endpoints internos. Se asume que la comunicación entre servicios ocurre en una red interna confiable (Docker network) y no está expuesta públicamente. Si en el futuro estos servicios se exponen directamente (API gateway, despliegue público), se deberá agregar `JwtAuthGuard` a sus controladores. Por ahora, solo `loan-service` valida tokens porque es el punto de entrada del cliente externo.
+- `JWT_SECRET` y credenciales de BD se configuran mediante variables de entorno (`${VAR:?error}` en producción, `${VAR:-default}` en desarrollo). En `docker-compose.yml` se usan referencias a variables de entorno con fallbacks para desarrollo local. En producción deben inyectarse desde un secret manager (Docker secrets, `.env` no versionado, AWS Secrets Manager, Vault, etc.) y nunca almacenarse en texto plano en el repositorio. Ver `.env.example` en cada servicio para las variables requeridas.

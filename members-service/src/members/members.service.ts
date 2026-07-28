@@ -1,20 +1,49 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 import { Member, MemberStatus } from './entities/member.entity';
 import { CreateMemberDto } from './dto/create-member.dto';
 import { EligibilityResponseDto } from './dto/eligibility-response.dto';
+
+const SALT_ROUNDS = 10;
 
 @Injectable()
 export class MembersService {
   constructor(
     @InjectRepository(Member)
     private readonly membersRepository: Repository<Member>,
+    private readonly jwtService: JwtService,
   ) {}
 
-  create(dto: CreateMemberDto): Promise<Member> {
-    const member = this.membersRepository.create(dto);
+  async create(dto: CreateMemberDto): Promise<Member> {
+    const hashedPassword = await bcrypt.hash(dto.password, SALT_ROUNDS);
+    const member = this.membersRepository.create({
+      ...dto,
+      password: hashedPassword,
+    });
     return this.membersRepository.save(member);
+  }
+
+  async login(email: string, password: string): Promise<{ access_token: string }> {
+    const member = await this.membersRepository
+      .createQueryBuilder('member')
+      .addSelect('member.password')
+      .where('member.email = :email', { email })
+      .getOne();
+
+    if (!member) {
+      throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    const passwordValid = await bcrypt.compare(password, member.password);
+    if (!passwordValid) {
+      throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    const payload = { sub: member.id, email: member.email, name: member.name };
+    return { access_token: this.jwtService.sign(payload) };
   }
 
   findAll(): Promise<Member[]> {

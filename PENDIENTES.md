@@ -31,9 +31,9 @@ tenga commits propios como evidencia de participación.
 
 ## Pendiente — Seguridad
 
-- [ ] Reemplazar el login stub de `loan-service` (`POST /auth/login`) por una validación real de usuario/contraseña (o integrarlo contra `members-service`/tabla de usuarios de biblioteca).
-- [ ] Decidir y documentar si `catalog-service` y `members-service` también deben exigir JWT en sus endpoints (hoy se asume red interna confiable — dejar esto explícito en `docs/arquitectura.md`).
-- [ ] Mover `JWT_SECRET` y credenciales de BD a un manejo de secretos real (no texto plano en `.env`/`docker-compose.yml`) antes de cualquier despliegue público.
+- [x] Reemplazar el login stub de `loan-service` (`POST /auth/login`) por una validación real de usuario/contraseña (o integrarlo contra `members-service`/tabla de usuarios de biblioteca).
+- [x] Decidir y documentar si `catalog-service` y `members-service` también deben exigir JWT en sus endpoints (hoy se asume red interna confiable — dejar esto explícito en `docs/arquitectura.md`).
+- [x] Mover `JWT_SECRET` y credenciales de BD a un manejo de secretos real (no texto plano en `.env`/`docker-compose.yml`) antes de cualquier despliegue público. — `docker-compose.yml` usa `${VAR:?error}`/`${VAR:-default}` y `.env` en `.gitignore`; crear `.env` desde `.env.example`.
 
 ## Pendiente — Calidad / testing
 

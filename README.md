@@ -3,7 +3,7 @@
 Proyecto para la actividad **ACT5-C2. Diseño e Implementación de una Arquitectura Orientada a Servicios**.
 Dominio de negocio: **Biblioteca / Préstamos**.
 
-> **Estado del repositorio: ~30% (esqueleto funcional).**
+> **Estado del repositorio: ~40% (esqueleto funcional + autenticación real).**
 > Este avance fue generado como punto de partida para que el equipo distribuya el trabajo restante
 > con commits propios. La lista completa de pendientes está en [PENDIENTES.md](PENDIENTES.md).
 
@@ -28,8 +28,11 @@ Cada servicio tiene su propia base de datos PostgreSQL (sin acceso cruzado direc
 ### Con Docker Compose (recomendado)
 
 ```bash
+cp .env.example .env
 docker compose up --build
 ```
+
+> `JWT_SECRET` es obligatorio — el archivo `.env` (no versionado) se carga automáticamente. Usá `.env.example` como plantilla.
 
 Esto levanta los 3 servicios, Redis y las 3 bases de datos Postgres. Swagger disponible en:
 - http://localhost:3001/docs (catalog-service)
